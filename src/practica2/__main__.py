@@ -1,6 +1,7 @@
 from practica2.agentSARSA import AgentSARSA
 from practica2.agentQ import AgentQ
 from practica2.agentMonteCarlo import AgentMonteCarlo
+from practica2.agentGenetico import AgentGenetico
 import gymnasium as gym
 import time
 import numpy as np
@@ -14,12 +15,23 @@ def train_and_evaluate(agent_class, name, episodes=10000, max_steps=100, render=
     n_actions = env.action_space.n
     
     # 2. Initialize Agent
-    agent = agent_class(alpha=0.1, gamma=0.99, n_states=n_states, n_actions=n_actions)
+    if agent_class == AgentGenetico:
+        agent = agent_class(n_states=n_states, n_actions=n_actions, population_size=50, mutation_rate=0.1)
+    else:
+        agent = agent_class(alpha=0.1, gamma=0.99, n_states=n_states, n_actions=n_actions)
 
     # 3. Train Agent
     print(f"Training {name}...")
     start_time = time.time()
-    agent.train(env, episodes=episodes, max_steps=max_steps, epsilon_decay=True)
+    
+    if agent_class == AgentGenetico:
+        # Genetic Algorithm uses generations
+        # Map episodes to generations roughly
+        generations = episodes // 10 # Example scaling
+        agent.train(env, generations=generations, episodes_per_eval=5)
+    else:
+        agent.train(env, episodes=episodes, max_steps=max_steps, epsilon_decay=True)
+        
     print(f"Training complete in {time.time() - start_time:.2f}s")
     env.close()
 
@@ -74,6 +86,10 @@ def main():
 
     # Train and evaluate Monte Carlo
     train_and_evaluate(AgentMonteCarlo, "Monte Carlo", render=True)
+
+    # Train and evaluate Genetic Algorithm
+    # Fewer episodes/generations for GA as it evaluates multiple times per generation
+    train_and_evaluate(AgentGenetico, "Genetic Algorithm", episodes=500, render=True)
 
 if __name__ == "__main__":
     main()
