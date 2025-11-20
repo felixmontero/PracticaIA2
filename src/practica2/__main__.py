@@ -1,5 +1,6 @@
 from practica2.agentSARSA import AgentSARSA
 from practica2.agentQ import AgentQ
+from practica2.agentMonteCarlo import AgentMonteCarlo
 import gymnasium as gym
 import time
 import numpy as np
@@ -70,6 +71,9 @@ def main():
     
     # Train and evaluate Q-Learning
     train_and_evaluate(AgentQ, "Q-Learning", render=True)
+
+    # Train and evaluate Monte Carlo
+    train_and_evaluate(AgentMonteCarlo, "Monte Carlo", render=True)
 
 if __name__ == "__main__":
     main()
