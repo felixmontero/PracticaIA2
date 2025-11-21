@@ -4,6 +4,7 @@ from practica2.agentSARSA import AgentSARSA
 from practica2.agentQ import AgentQ
 from practica2.agentMonteCarlo import AgentMonteCarlo
 from practica2.agentGenetico import AgentGenetico
+from practica2.agentDP import AgentDP
 import gymnasium as gym
 import time
 import numpy as np
@@ -19,6 +20,8 @@ def train_and_evaluate(agent_class, name, episodes=10000, max_steps=100, render=
     # 2. Initialize Agent
     if agent_class == AgentGenetico:
         agent = agent_class(n_states=n_states, n_actions=n_actions, population_size=50, mutation_rate=0.1)
+    elif agent_class == AgentDP:
+        agent = agent_class(n_states=n_states, n_actions=n_actions)
     else:
         agent = agent_class(alpha=0.1, gamma=0.99, n_states=n_states, n_actions=n_actions)
 
@@ -30,6 +33,9 @@ def train_and_evaluate(agent_class, name, episodes=10000, max_steps=100, render=
         # Genetic Algorithm uses generations
         generations = episodes // 10 
         agent.train(env, generations=generations, episodes_per_eval=5)
+    elif agent_class == AgentDP:
+        # Dynamic Programming uses Value Iteration (no episodes)
+        agent.train(env)
     else:
         agent.train(env, episodes=episodes, max_steps=max_steps, epsilon_decay=True)
         
@@ -79,7 +85,7 @@ def train_and_evaluate(agent_class, name, episodes=10000, max_steps=100, render=
         env_viz.close()
 
 def main(
-    agent: str = typer.Option("all", help="Agent to run: sarsa, qlearning, montecarlo, genetico, or all"),
+    agent: str = typer.Option("all", help="Agent to run: sarsa, qlearning, montecarlo, genetico, dp, or all"),
     episodes: int = typer.Option(10000, help="Number of training episodes"),
     render: bool = typer.Option(True, help="Render the agent after training")
 ):
@@ -90,7 +96,8 @@ def main(
         "sarsa": (AgentSARSA, "SARSA"),
         "qlearning": (AgentQ, "Q-Learning"),
         "montecarlo": (AgentMonteCarlo, "Monte Carlo"),
-        "genetico": (AgentGenetico, "Genetic Algorithm")
+        "genetico": (AgentGenetico, "Genetic Algorithm"),
+        "dp": (AgentDP, "Dynamic Programming")
     }
 
     if agent == "all":
