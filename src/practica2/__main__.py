@@ -1,3 +1,5 @@
+import typer
+from typing import Optional
 from practica2.agentSARSA import AgentSARSA
 from practica2.agentQ import AgentQ
 from practica2.agentMonteCarlo import AgentMonteCarlo
@@ -26,8 +28,7 @@ def train_and_evaluate(agent_class, name, episodes=10000, max_steps=100, render=
     
     if agent_class == AgentGenetico:
         # Genetic Algorithm uses generations
-        # Map episodes to generations roughly
-        generations = episodes // 10 # Example scaling
+        generations = episodes // 10 
         agent.train(env, generations=generations, episodes_per_eval=5)
     else:
         agent.train(env, episodes=episodes, max_steps=max_steps, epsilon_decay=True)
@@ -77,19 +78,32 @@ def train_and_evaluate(agent_class, name, episodes=10000, max_steps=100, render=
             
         env_viz.close()
 
-def main():
-    # Train and evaluate SARSA
-    train_and_evaluate(AgentSARSA, "SARSA", render=True)
-    
-    # Train and evaluate Q-Learning
-    train_and_evaluate(AgentQ, "Q-Learning", render=True)
+def main(
+    agent: str = typer.Option("all", help="Agent to run: sarsa, qlearning, montecarlo, genetico, or all"),
+    episodes: int = typer.Option(10000, help="Number of training episodes"),
+    render: bool = typer.Option(True, help="Render the agent after training")
+):
+    """
+    Run RL agents on Frozen Lake.
+    """
+    agents_map = {
+        "sarsa": (AgentSARSA, "SARSA"),
+        "qlearning": (AgentQ, "Q-Learning"),
+        "montecarlo": (AgentMonteCarlo, "Monte Carlo"),
+        "genetico": (AgentGenetico, "Genetic Algorithm")
+    }
 
-    # Train and evaluate Monte Carlo
-    train_and_evaluate(AgentMonteCarlo, "Monte Carlo", render=True)
-
-    # Train and evaluate Genetic Algorithm
-    # Fewer episodes/generations for GA as it evaluates multiple times per generation
-    train_and_evaluate(AgentGenetico, "Genetic Algorithm", episodes=500, render=True)
+    if agent == "all":
+        for name, (cls, label) in agents_map.items():
+            # Adjust episodes for Genetic Algorithm if running all
+            current_episodes = 500 if name == "genetico" and episodes == 10000 else episodes
+            train_and_evaluate(cls, label, episodes=current_episodes, render=render)
+    elif agent in agents_map:
+        cls, label = agents_map[agent]
+        train_and_evaluate(cls, label, episodes=episodes, render=render)
+    else:
+        typer.echo(f"Unknown agent: {agent}")
+        raise typer.Exit(code=1)
 
 if __name__ == "__main__":
-    main()
+    typer.run(main)

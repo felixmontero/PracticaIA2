@@ -38,6 +38,11 @@ def practica():
     run_module("practica")
 
 @app.command()
+def practica2():
+    """ Executa la tasca de la pràctica 2 (Frozen Lake)"""
+    run_module("practica2")
+
+@app.command()
 def tictac():
     """ Executa la tasca tic-tac-toe"""
     run_module("tictac")
