@@ -23,19 +23,41 @@ class AgentGenetico(agent.Agent):
         self.best_policy = None
 
     def evaluate_fitness(self, policy, env, episodes=10):
-        """ Evaluates the fitness of a policy (average reward). """
-        total_reward = 0
+        """ Evaluates the fitness of a policy (average reward + heuristic). """
+        total_fitness = 0
+        
+        # Goal position in 4x4 map is (3,3) -> state 15
+        goal_row, goal_col = 3, 3
+        
         for _ in range(episodes):
             state, _ = env.reset()
             terminated = False
             truncated = False
             
+            episode_reward = 0
+            
             while not (terminated or truncated):
                 action = policy[state]
                 state, reward, terminated, truncated, _ = env.step(action)
-                total_reward += reward
+                episode_reward += reward
+            
+            # Calculate fitness for this episode
+            if episode_reward > 0:
+                # Reached goal: High fitness
+                fitness = 1.0
+            else:
+                # Did not reach goal: Heuristic fitness based on distance
+                # Convert state to (row, col)
+                row, col = divmod(state, 4)
+                dist = abs(row - goal_row) + abs(col - goal_col)
+                max_dist = 6 # From (0,0) to (3,3)
                 
-        return total_reward / episodes
+                # Small fitness for getting closer (max 0.1)
+                fitness = 0.1 * (1 - (dist / max_dist))
+            
+            total_fitness += fitness
+                
+        return total_fitness / episodes
 
     def select_parents(self, fitness_scores):
         """ Selects parents using tournament selection. """

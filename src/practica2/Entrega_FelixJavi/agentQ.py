@@ -1,0 +1,56 @@
+import numpy as np
+import random
+from iaLib import agent
+
+class AgentQ(agent.Agent):
+    def __init__(self, alpha, gamma, n_states, n_actions, seed=0):
+        super().__init__(long_memoria=0)
+
+        self.__alpha = alpha
+        self.__gamma = gamma
+        self.__n_states = n_states
+        self.__n_actions = n_actions
+        
+        # Initialize Q-table with zeros
+        self.q = np.zeros((n_states, n_actions))
+
+        np.random.seed(seed)
+        random.seed(seed)
+
+    def epsilon_greedy(self, state, eps):
+        """ Selects an action using the epsilon-greedy policy. """
+        if random.random() < eps:
+            return random.randint(0, self.__n_actions - 1)
+        else:
+            return np.argmax(self.q[state])
+
+    def train(self, env, episodes, max_steps, epsilon_decay=False):
+        """ Trains the agent using the Q-Learning algorithm. """
+        epsilon = 1.0
+        min_epsilon = 0.01
+        decay_rate = 0.001
+
+        for episode in range(episodes):
+            state, _ = env.reset()
+
+            for _ in range(max_steps):
+                action = self.epsilon_greedy(state, epsilon)
+                next_state, reward, terminated, truncated, _ = env.step(action)
+
+                # Q-Learning Update
+                # Q(S, A) <- Q(S, A) + alpha * [R + gamma * max(Q(S', a)) - Q(S, A)]
+                best_next_action = np.argmax(self.q[next_state])
+                target = reward + self.__gamma * self.q[next_state][best_next_action]
+                self.q[state][action] += self.__alpha * (target - self.q[state][action])
+
+                state = next_state
+
+                if terminated or truncated:
+                    break
+            
+            if epsilon_decay:
+                epsilon = max(min_epsilon, epsilon - decay_rate)
+
+    def actua(self, estat):
+        """ Selects an action for the given state (Greedy). """
+        return np.argmax(self.q[estat])

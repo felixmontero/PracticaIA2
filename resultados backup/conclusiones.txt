@@ -1,0 +1,22 @@
+=== CONCLUSIONES DEL ESTUDIO DE ALGORITMOS RL ===
+
+--- Entorno: Resbaladizo (Slippery) ---
+  * Mejor Tasa de Éxito: Q-Learning (76.0%)
+  * Agente más Rápido (Entrenamiento): Prog. Dinámica (0.0459s)
+  * Ranking por Éxito:
+    - Q-Learning: 76.0% (Pasos medios: 44.7)
+    - Prog. Dinámica: 73.8% (Pasos medios: 43.5)
+    - Genético: 65.0% (Pasos medios: 38.8)
+    - SARSA: 50.8% (Pasos medios: 34.1)
+    - Monte Carlo: 31.2% (Pasos medios: 24.9)
+
+--- Entorno: Determinista (Non-Slippery) ---
+  * Mejor Tasa de Éxito: Q-Learning (100.0%)
+  * Agente más Rápido (Entrenamiento): Prog. Dinámica (0.0007s)
+  * Ranking por Éxito:
+    - Q-Learning: 100.0% (Pasos medios: 6.0)
+    - SARSA: 100.0% (Pasos medios: 6.0)
+    - Monte Carlo: 100.0% (Pasos medios: 6.0)
+    - Genético: 100.0% (Pasos medios: 6.0)
+    - Prog. Dinámica: 100.0% (Pasos medios: 6.0)
+
