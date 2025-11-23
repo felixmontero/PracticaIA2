@@ -12,12 +12,12 @@ import numpy as np
 def train_and_evaluate(agent_class, name, episodes=10000, max_steps=100, render=False):
     print(f"\n--- {name} ---")
     
-    # 1. Setup Environment for Training
+    # 1. Configurar Entorno para Entrenamiento
     env = gym.make("FrozenLake-v1", map_name="4x4", is_slippery=True, render_mode=None)
     n_states = env.observation_space.n
     n_actions = env.action_space.n
     
-    # 2. Initialize Agent
+    # 2. Inicializar Agente
     if agent_class == AgentGenetico:
         agent = agent_class(n_states=n_states, n_actions=n_actions, population_size=50, mutation_rate=0.1)
     elif agent_class == AgentDP:
@@ -25,16 +25,16 @@ def train_and_evaluate(agent_class, name, episodes=10000, max_steps=100, render=
     else:
         agent = agent_class(alpha=0.1, gamma=0.99, n_states=n_states, n_actions=n_actions)
 
-    # 3. Train Agent
+    # 3. Entrenar Agente
     print(f"Training {name}...")
     start_time = time.time()
     
     if agent_class == AgentGenetico:
-        # Genetic Algorithm uses generations
+        # El Algoritmo Genético usa generaciones
         generations = episodes // 10 
         agent.train(env, generations=generations, episodes_per_eval=5)
     elif agent_class == AgentDP:
-        # Dynamic Programming uses Value Iteration (no episodes)
+        # La Programación Dinámica usa Iteración de Valor (sin episodios)
         agent.train(env)
     else:
         agent.train(env, episodes=episodes, max_steps=max_steps, epsilon_decay=True)
@@ -42,7 +42,7 @@ def train_and_evaluate(agent_class, name, episodes=10000, max_steps=100, render=
     print(f"Training complete in {time.time() - start_time:.2f}s")
     env.close()
 
-    # 4. Evaluate Agent
+    # 4. Evaluar Agente
     env_eval = gym.make("FrozenLake-v1", map_name="4x4", is_slippery=True, render_mode=None)
     success_count = 0
     eval_episodes = 100
@@ -61,7 +61,7 @@ def train_and_evaluate(agent_class, name, episodes=10000, max_steps=100, render=
     print(f"Success rate over {eval_episodes} episodes: {success_count/eval_episodes*100}%")
     env_eval.close()
 
-    # 5. Visualize Agent (Optional)
+    # 5. Visualizar Agente 
     if render:
         print(f"Visualizing {name}...")
         env_viz = gym.make("FrozenLake-v1", map_name="4x4", is_slippery=True, render_mode="human")
@@ -85,24 +85,24 @@ def train_and_evaluate(agent_class, name, episodes=10000, max_steps=100, render=
         env_viz.close()
 
 def main(
-    agent: str = typer.Option("all", help="Agent to run: sarsa, qlearning, montecarlo, genetico, dp, or all"),
-    episodes: int = typer.Option(10000, help="Number of training episodes"),
-    render: bool = typer.Option(True, help="Render the agent after training")
+    agent: str = typer.Option("all", help="Agente a ejecutar: sarsa, qlearning, montecarlo, genetico, dp, o all"),
+    episodes: int = typer.Option(10000, help="Número de episodios de entrenamiento"),
+    render: bool = typer.Option(True, help="Renderizar el agente después del entrenamiento")
 ):
     """
-    Run RL agents on Frozen Lake.
+    Ejecutar agentes de RL en Frozen Lake.
     """
     agents_map = {
         "sarsa": (AgentSARSA, "SARSA"),
         "qlearning": (AgentQ, "Q-Learning"),
         "montecarlo": (AgentMonteCarlo, "Monte Carlo"),
-        "genetico": (AgentGenetico, "Genetic Algorithm"),
-        "dp": (AgentDP, "Dynamic Programming")
+        "genetico": (AgentGenetico, "Algoritmo Genético"),
+        "dp": (AgentDP, "Programación Dinámica")
     }
 
     if agent == "all":
         for name, (cls, label) in agents_map.items():
-            # Adjust episodes for Genetic Algorithm if running all
+            # Ajustar episodios para el Algoritmo Genético si se ejecutan todos
             current_episodes = 500 if name == "genetico" and episodes == 10000 else episodes
             train_and_evaluate(cls, label, episodes=current_episodes, render=render)
     elif agent in agents_map:
