@@ -84,27 +84,24 @@ class AgentGenetico(agent.Agent):
         return policy
 
     def train(self, env, generations, episodes_per_eval=5):
-        """ Entrena al agente usando un Algoritmo Genético. """
+        history = []
         
         for generation in range(generations):
-            # 1. Evaluar Aptitud
+            # 1. Evaluación de aptitud
             fitness_scores = [
                 self.evaluate_fitness(policy, env, episodes_per_eval) 
                 for policy in self.population
             ]
             
-            # Rastrear mejor política
+            # 2. Selección del mejor individuo  
             best_idx = np.argmax(fitness_scores)
             self.best_policy = self.population[best_idx]
-            
-            # Opcional: Imprimir progreso
-            # if generation % 10 == 0:
-            #     print(f"Gen {generation}: Best Fitness = {fitness_scores[best_idx]}")
+            history.append(fitness_scores[best_idx])
 
-            # 2. Selección
+            # 3. Selección de padres
             parents = self.select_parents(fitness_scores)
             
-            # 3. Cruce y Mutación
+            # 4. Cruce y Mutación
             next_population = []
             for i in range(0, self.__population_size, 2):
                 parent1 = parents[i]
@@ -116,6 +113,8 @@ class AgentGenetico(agent.Agent):
                 next_population.append(self.mutate(child2))
             
             self.population = next_population[:self.__population_size]
+            
+        return history
 
     def actua(self, estat):
         """ Selecciona una acción usando la mejor política encontrada. """

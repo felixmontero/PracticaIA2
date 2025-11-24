@@ -11,8 +11,8 @@ class AgentGenetico(agent.Agent):
         self.__population_size = population_size
         self.__mutation_rate = mutation_rate
         
-        # Population: List of policies (each policy is a list of actions for each state)
-        # Initialize random population
+        # Población: Lista de políticas (cada política es una lista de acciones para cada estado)
+        # Inicializar población aleatoria
         np.random.seed(seed)
         random.seed(seed)
         self.population = [
@@ -23,10 +23,10 @@ class AgentGenetico(agent.Agent):
         self.best_policy = None
 
     def evaluate_fitness(self, policy, env, episodes=10):
-        """ Evaluates the fitness of a policy (average reward + heuristic). """
+        """ Evalúa la aptitud de una política (recompensa promedio + heurística). """
         total_fitness = 0
         
-        # Goal position in 4x4 map is (3,3) -> state 15
+        # Posición objetivo en mapa 4x4 es (3,3) -> estado 15
         goal_row, goal_col = 3, 3
         
         for _ in range(episodes):
@@ -41,18 +41,18 @@ class AgentGenetico(agent.Agent):
                 state, reward, terminated, truncated, _ = env.step(action)
                 episode_reward += reward
             
-            # Calculate fitness for this episode
+            # Calcular aptitud para este episodio
             if episode_reward > 0:
-                # Reached goal: High fitness
+                # Alcanzó el objetivo: Alta aptitud
                 fitness = 1.0
             else:
-                # Did not reach goal: Heuristic fitness based on distance
-                # Convert state to (row, col)
+                # No alcanzó el objetivo: Aptitud heurística basada en distancia
+                # Convertir estado a (fila, col)
                 row, col = divmod(state, 4)
                 dist = abs(row - goal_row) + abs(col - goal_col)
-                max_dist = 6 # From (0,0) to (3,3)
+                max_dist = 6 # De (0,0) a (3,3)
                 
-                # Small fitness for getting closer (max 0.1)
+                # Pequeña aptitud por acercarse (max 0.1)
                 fitness = 0.1 * (1 - (dist / max_dist))
             
             total_fitness += fitness
@@ -60,51 +60,48 @@ class AgentGenetico(agent.Agent):
         return total_fitness / episodes
 
     def select_parents(self, fitness_scores):
-        """ Selects parents using tournament selection. """
+        """ Selecciona padres usando selección por torneo. """
         parents = []
         for _ in range(self.__population_size):
-            # Tournament size 3
+            # Tamaño del torneo 3
             candidates_indices = random.sample(range(self.__population_size), 3)
             best_idx = max(candidates_indices, key=lambda idx: fitness_scores[idx])
             parents.append(self.population[best_idx])
         return parents
 
     def crossover(self, parent1, parent2):
-        """ Performs single-point crossover. """
+        """ Realiza cruce de un solo punto. """
         point = random.randint(1, self.__n_states - 1)
         child1 = np.concatenate((parent1[:point], parent2[point:]))
         child2 = np.concatenate((parent2[:point], parent1[point:]))
         return child1, child2
 
     def mutate(self, policy):
-        """ Mutates the policy with a small probability. """
+        """ Muta la política con una pequeña probabilidad. """
         for i in range(self.__n_states):
             if random.random() < self.__mutation_rate:
                 policy[i] = random.randint(0, self.__n_actions - 1)
         return policy
 
     def train(self, env, generations, episodes_per_eval=5):
-        """ Trains the agent using a Genetic Algorithm. """
+        history = []
         
         for generation in range(generations):
-            # 1. Evaluate Fitness
+            # 1. Evaluación de aptitud
             fitness_scores = [
                 self.evaluate_fitness(policy, env, episodes_per_eval) 
                 for policy in self.population
             ]
             
-            # Track best policy
+            # 2. Selección del mejor individuo  
             best_idx = np.argmax(fitness_scores)
             self.best_policy = self.population[best_idx]
-            
-            # Optional: Print progress
-            # if generation % 10 == 0:
-            #     print(f"Gen {generation}: Best Fitness = {fitness_scores[best_idx]}")
+            history.append(fitness_scores[best_idx])
 
-            # 2. Selection
+            # 3. Selección de padres
             parents = self.select_parents(fitness_scores)
             
-            # 3. Crossover and Mutation
+            # 4. Cruce y Mutación
             next_population = []
             for i in range(0, self.__population_size, 2):
                 parent1 = parents[i]
@@ -116,9 +113,11 @@ class AgentGenetico(agent.Agent):
                 next_population.append(self.mutate(child2))
             
             self.population = next_population[:self.__population_size]
+            
+        return history
 
     def actua(self, estat):
-        """ Selects an action using the best policy found. """
+        """ Selecciona una acción usando la mejor política encontrada. """
         if self.best_policy is not None:
             return self.best_policy[estat]
         return np.random.randint(0, self.__n_actions)

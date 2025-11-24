@@ -13,30 +13,30 @@ class AgentDP(agent.Agent):
 
     def train(self, env):
         """
-        Trains the agent using Value Iteration.
-        Requires env to expose the transition dynamics env.P.
+        Entrena al agente usando Iteración de Valor.
+        Requiere que env exponga la dinámica de transición env.P.
         """
-        # Check if env has P (transition probability matrix)
-        # Gymnasium FrozenLake exposes it in unwrapped or directly if not wrapped too much
+        # Verificar si env tiene P (matriz de probabilidad de transición)
+        # Gymnasium FrozenLake lo expone en unwrapped o directamente si no está muy envuelto
         try:
             P = env.unwrapped.P
         except AttributeError:
             print("Error: Environment does not expose transition model (P). Dynamic Programming cannot be applied.")
             return
 
-        # Value Iteration
+        # Iteración de Valor
         while True:
             delta = 0
             for s in range(self.__n_states):
                 v = self.V[s]
                 
-                # Calculate value for all actions
+                # Calcular valor para todas las acciones
                 action_values = np.zeros(self.__n_actions)
                 for a in range(self.__n_actions):
                     for prob, next_state, reward, terminated in P[s][a]:
                         action_values[a] += prob * (reward + self.__gamma * self.V[next_state])
                 
-                # Update Value Function
+                # Actualizar Función de Valor
                 self.V[s] = np.max(action_values)
                 
                 delta = max(delta, abs(v - self.V[s]))
@@ -44,7 +44,7 @@ class AgentDP(agent.Agent):
             if delta < self.__theta:
                 break
         
-        # Extract Policy
+        # Extraer Política
         for s in range(self.__n_states):
             action_values = np.zeros(self.__n_actions)
             for a in range(self.__n_actions):
@@ -54,5 +54,5 @@ class AgentDP(agent.Agent):
             self.policy[s] = np.argmax(action_values)
 
     def actua(self, estat):
-        """ Selects an action using the optimal policy found. """
+        """ Selecciona una acción usando la política óptima encontrada. """
         return self.policy[estat]

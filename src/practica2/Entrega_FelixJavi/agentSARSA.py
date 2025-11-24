@@ -25,14 +25,15 @@ class AgentSARSA(agent.Agent):
             return np.argmax(self.q[state])
 
     def train(self, env, episodes, max_steps, epsilon_decay=False):
-        """ Entrena al agente usando el algoritmo SARSA. """
         epsilon = 1.0
         min_epsilon = 0.01
         decay_rate = 0.001
+        rewards_history = []
 
         for episode in range(episodes):
             state, _ = env.reset()
             action = self.epsilon_greedy(state, epsilon)
+            total_reward = 0
 
             for _ in range(max_steps):
                 next_state, reward, terminated, truncated, _ = env.step(action)
@@ -45,12 +46,17 @@ class AgentSARSA(agent.Agent):
 
                 state = next_state
                 action = next_action
+                total_reward += reward
 
                 if terminated or truncated:
                     break
             
+            rewards_history.append(total_reward)
+            
             if epsilon_decay:
                 epsilon = max(min_epsilon, epsilon - decay_rate)
+
+        return rewards_history
 
     def actua(self, estat):
         """ Selecciona una acción para el estado dado (Greedy). """

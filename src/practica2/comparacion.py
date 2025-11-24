@@ -117,7 +117,53 @@ def evaluate_agent(agent, env, n_episodes):
                 success_count += 1
         total_steps += steps
     return success_count / n_episodes, total_steps / n_episodes
+def plot_learning_curves(env):
+    print("\n--- Generando Curvas de Aprendizaje ---")
+    
+    n_episodes = 2000
+    window_size = 100 
+    
+    agents = [
+        ("Q-Learning", AgentQ(n_states=env.observation_space.n, n_actions=env.action_space.n, alpha=0.1, gamma=0.99)),
+        ("SARSA", AgentSARSA(n_states=env.observation_space.n, n_actions=env.action_space.n, alpha=0.1, gamma=0.99)),
+        ("Monte Carlo", AgentMonteCarlo(n_states=env.observation_space.n, n_actions=env.action_space.n, alpha=0.1, gamma=0.99))
+    ]
+    
+    plt.figure(figsize=(10, 6))
+    
+    for name, agent in agents:
+        print(f"Entrenando {name} para curva de aprendizaje...")
+        history = agent.train(env, episodes=n_episodes, max_steps=100, epsilon_decay=True)
+        moving_avg = pd.Series(history).rolling(window=window_size).mean()
+        plt.plot(moving_avg, label=name)
 
+    plt.title(f"Curva de Aprendizaje (Media Móvil ventana={window_size})")
+    plt.xlabel("Episodios")
+    plt.ylabel("Recompensa Promedio")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.savefig("curva_aprendizaje_rl.png")
+    plt.close()
+    print("Gráfica guardada: curva_aprendizaje_rl.png")
+
+    print("Entrenando Genético para curva de evolución...")
+    generations = 200
+    agent_gen = AgentGenetico(n_states=env.observation_space.n, n_actions=env.action_space.n, population_size=50, mutation_rate=0.1)
+    history_gen = agent_gen.train(env, generations=generations)
+    
+    plt.figure(figsize=(10, 6))
+    plt.plot(history_gen, color='purple', label='Genético (Best Fitness)')
+    plt.title("Evolución del Fitness - Algoritmo Genético")
+    plt.xlabel("Generaciones")
+    plt.ylabel("Fitness")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.savefig("curva_aprendizaje_genetico.png")
+    plt.close()
+    print("Gráfica guardada: curva_aprendizaje_genetico.png")
+    
 def generate_conclusions(df):
     """Genera un archivo de texto con las conclusiones del estudio."""
     with open("conclusiones.txt", "w", encoding="utf-8") as f:
@@ -405,6 +451,7 @@ def run_experiment():
         
         plot_policy(agent, env, config["name"])
 
+        plot_learning_curves(env)
 
 if __name__ == "__main__":
     run_experiment()
